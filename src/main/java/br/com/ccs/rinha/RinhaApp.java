@@ -3,22 +3,22 @@ package br.com.ccs.rinha;
 import br.com.ccs.rinha.handler.PathHandler;
 import br.com.ccs.rinha.workers.PaymentProcessorWorker;
 import io.undertow.Undertow;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
+import java.util.logging.Logger;
 
 public class RinhaApp {
 
-    private static final Logger log = LoggerFactory.getLogger(RinhaApp.class);
+    private static final Logger log = Logger.getLogger(RinhaApp.class.getSimpleName());
 
     public static void main(String[] args) {
-        var envPort = System.getenv("SERVER_PORT");
-        var serverIOThreads = Integer.parseInt(System.getenv("SERVER_IO_THREADS"));
-        var serverWorkerThreads = Integer.parseInt(System.getenv("SERVER_WORKER_THREADS"));
+        System.setProperty("org.xnio.Options.JMX", "false");
+        var envPort = System.getProperty("SERVER_PORT", "9999");
+        var serverIOThreads = Integer.parseInt(System.getProperty("SERVER_IO_THREADS", "2"));
+        var serverWorkerThreads = Integer.parseInt(System.getProperty("SERVER_WORKER_THREADS", "8"));
         int serverPort = Objects.isNull(envPort) ? 8080 : Integer.parseInt(envPort);
 
-        log.info("Starting server on port {}", serverPort);
+        log.info("Starting server on port " + serverPort);
         printMsg(5);
 
         Undertow server = Undertow.builder()
@@ -47,7 +47,7 @@ public class RinhaApp {
         try {
             Thread.sleep(sleep * 1000L);
         } catch (Exception e) {
-            log.error("Isto realmente não deveria acontece :(", e);
+            log.info("Isto realmente não deveria acontece :( " + e.getMessage());
         }
     }
 

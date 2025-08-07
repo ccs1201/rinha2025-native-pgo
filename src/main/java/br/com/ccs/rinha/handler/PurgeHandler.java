@@ -6,7 +6,7 @@ import io.undertow.server.HttpServerExchange;
 
 public class PurgeHandler implements HttpHandler {
 
-    JdbcPaymentRepository repository = JdbcPaymentRepository.getInstance();
+    private final JdbcPaymentRepository repository = JdbcPaymentRepository.getInstance();
 
     @Override
     public void handleRequest(HttpServerExchange exchange) throws Exception {

@@ -1,15 +1,17 @@
-FROM ubuntu:jammy
+# Use uma imagem mínima para apps nativos
+FROM alpine:latest
 
+# Define diretório de trabalho
 WORKDIR /app
 
-# Copia o binário estático
-COPY target/rinha2025-java-http-server /app/rinha
+# Copia apenas o binário nativo
+COPY scripts/output/app-optimized .
 
-# Permissão de execução
-RUN chmod +x /app/rinha
+# Deixa o binário executável
+RUN chmod +x app-optimized
 
-# Exponha a porta
+# Porta que seu app expõe (ajuste se necessário)
 EXPOSE 8080
 
-# Entrypoint para execução
-ENTRYPOINT ["/app/rinha"]
+# Comando de execução
+CMD ["./app-optimized"]

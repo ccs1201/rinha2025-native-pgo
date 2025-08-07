@@ -3,8 +3,6 @@ package br.com.ccs.rinha.service;
 import br.com.ccs.rinha.model.input.PaymentRequest;
 import br.com.ccs.rinha.repository.JdbcPaymentRepository;
 import br.com.ccs.rinha.workers.PaymentsQueue;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -12,10 +10,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.logging.Logger;
 
 public class PaymentProcessorClient {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymentProcessorClient.class);
+    private static final Logger log = Logger.getLogger(PaymentProcessorClient.class.getSimpleName());
 
     private static final String CONTENT_TYPE = "Content-Type";
     private static final String CONTENT_TYPE_VALUE = "application/json";
@@ -36,13 +35,13 @@ public class PaymentProcessorClient {
     }
 
     private PaymentProcessorClient() {
-        var defaultUrl = System.getenv("PAYMENT_PROCESSOR_DEFAULT_URL").trim();
+        var defaultUrl = System.getProperty("PAYMENT_PROCESSOR_DEFAULT_URL", "http://localhost:8001");
         defaultUrl = defaultUrl.concat("/payments");
 
-        var fallbackUrl = System.getenv("PAYMENT_PROCESSOR_FALLBACK_URL").trim();
+        var fallbackUrl = System.getProperty("PAYMENT_PROCESSOR_FALLBACK_URL", "http://localhost:8002");
         fallbackUrl = fallbackUrl.concat("/payments");
-        var tOut = Integer.parseInt(System.getenv("PAYMENT_PROCESSOR_REQUEST_TIMEOUT"));
-        var connTout = Integer.parseInt(System.getenv("PAYMENT_PROCESSOR_CONNECTION_TIMEOUT"));
+        var tOut = Integer.parseInt(System.getProperty("PAYMENT_PROCESSOR_REQUEST_TIMEOUT", "6000"));
+        var connTout = Integer.parseInt(System.getProperty("PAYMENT_PROCESSOR_CONNECTION_TIMEOUT", "200"));
 
         this.timeOut = Duration.ofMillis(tOut);
 
@@ -57,18 +56,17 @@ public class PaymentProcessorClient {
         fallbackUri = URI.create(fallbackUrl);
 
 
-        log.info("Default service URL: {} ", defaultUrl);
-        log.info("Fallback fallback URL: {}", fallbackUrl);
-
-        log.info("Timeout: {}", timeOut);
+        log.info("Default service URL: " + defaultUrl);
+        log.info("Fallback fallback URL: " + fallbackUrl);
+        log.info("Timeout: " + timeOut);
     }
 
     public void processPayment(PaymentRequest paymentRequest) {
         try {
             postToDefault(paymentRequest);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
-            throw new RuntimeException(e);
+            log.info(e.getMessage());
+            e.printStackTrace();
         }
     }
 

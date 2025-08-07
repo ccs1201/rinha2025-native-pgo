@@ -5,8 +5,6 @@ import br.com.ccs.rinha.config.DataSourceFactory;
 import br.com.ccs.rinha.model.input.PaymentRequest;
 import br.com.ccs.rinha.model.output.PaymentSummary;
 import com.zaxxer.hikari.HikariDataSource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -16,13 +14,13 @@ import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.LinkedTransferQueue;
+import java.util.logging.Logger;
 
 
 public class JdbcPaymentRepository {
 
-    private static final Logger log = LoggerFactory.getLogger(JdbcPaymentRepository.class.getName());
+    private static final Logger log = Logger.getLogger(JdbcPaymentRepository.class.getSimpleName());
     private static JdbcPaymentRepository instance;
     private static HikariDataSource dataSource;
     private static final PaymentSummary defaultSummary =
@@ -66,13 +64,13 @@ public class JdbcPaymentRepository {
     private static void startWorker(int workerIndex, LinkedTransferQueue<PaymentRequest> queue) {
 
         Thread.ofVirtual().name("repository-worker-" + workerIndex).start(() -> {
-            log.info("Repository worker {} started", workerIndex);
+            log.info("Repository worker started " + workerIndex);
             final var sql = """
                     INSERT INTO payments (amount, requested_at, is_default)
                     VALUES (?, ?, ?)""";
 
-            final int BATCH_SIZE = Integer.parseInt(System.getenv("BATCH_SIZE"));
-            final int BATCH_LIMIT = Integer.parseInt(System.getenv("BATCH_LIMIT"));
+            final int BATCH_SIZE = Integer.parseInt(System.getProperty("BATCH_SIZE", "100"));
+            final int BATCH_LIMIT = Integer.parseInt(System.getProperty("BATCH_LIMIT", "10"));
 
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -91,13 +89,14 @@ public class JdbcPaymentRepository {
                     executeSingleInsert(queue.take(), stmt, conn);
                 }
             } catch (Exception e) {
-                log.error("Worker failure", e);
+                log.info("Worker failure " + e.getMessage());
+                e.printStackTrace();
             }
         });
     }
 
     public void save(PaymentRequest pr) {
-       queue.offer(pr);
+        queue.offer(pr);
     }
 
     private static void executeInBatch(List<PaymentRequest> batch, PreparedStatement stmt, Connection conn) {
@@ -111,7 +110,8 @@ public class JdbcPaymentRepository {
             stmt.executeBatch();
             conn.commit();
         } catch (Exception e) {
-            log.error("BATCH error: {}", e.getMessage(), e);
+            log.info("BATCH error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -123,7 +123,8 @@ public class JdbcPaymentRepository {
             stmt.execute();
             conn.commit();
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+            log.info("Single insert error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -148,7 +149,8 @@ public class JdbcPaymentRepository {
             }
 
         } catch (SQLException e) {
-            log.error("Summary error {}", e.getMessage(), e);
+            log.info("Summary error " + e.getMessage());
+            e.printStackTrace();
             return defaultSummary;
         }
     }
@@ -159,7 +161,8 @@ public class JdbcPaymentRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.executeUpdate();
         } catch (SQLException e) {
-            log.error("Error on purge {}", e.getMessage(), e);
+            log.info("Error on purge " + e.getMessage());
+            e.printStackTrace();
             throw new RuntimeException(e);
         }
     }

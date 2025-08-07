@@ -1,6 +1,6 @@
 x-backend-templates:
   app: &app
-    image: csouzadocker/rinha2025-java-undertow
+    image: rinha-native-pgo
     depends_on:
       backend-db:
         condition: service_healthy
@@ -15,27 +15,28 @@ x-backend-templates:
         window: 5s
       resources:
         limits:
-          cpus: "0.6"
-          memory: "100MB"
+          cpus: "8"
+          memory: "2000MB"
 
-  app-env: &app-env
-    BATCH_SIZE: "100"
-    BATCH_LIMIT: "10"
-    DATASOURCE_CLASS_NAME: "org.postgresql.Driver"
-    DATASOURCE_MAXIMUM_POOL_SIZE: "3"
-    DATASOURCE_MINIMUM_IDLE: "3"
-    DATASOURCE_PASSWORD: "rinha"
-    DATASOURCE_TIMEOUT: "20000"
-    DATASOURCE_URL: "jdbc:postgresql://postgres:5432/rinha"
-    DATASOURCE_USERNAME: "rinha"
-    PAYMENT_PROCESSOR_DEFAULT_URL: "http://payment-processor-default:8080"
-    PAYMENT_PROCESSOR_FALLBACK_URL: "http://payment-processor-fallback:8080"
-    PAYMENT_PROCESSOR_WORKERS: "10"
-    PAYMENT_PROCESSOR_REQUEST_TIMEOUT: "6000"
-    PAYMENT_PROCESSOR_CONNECTION_TIMEOUT: "50"
-    SERVER_PORT: "8080"
-    SERVER_IO_THREADS: "2"
-    SERVER_WORKER_THREADS: "8"
+  app-cmd: &app-cmd
+      - "./app-optimized"
+      - "-DBATCH_SIZE=100"
+      - "-DBATCH_LIMIT=10"
+      - "-DDATASOURCE_CLASS_NAME=org.postgresql.Driver"
+      - "-DDATASOURCE_MAXIMUM_POOL_SIZE=5"
+      - "-DDATASOURCE_MINIMUM_IDLE=5"
+      - "-DDATASOURCE_PASSWORD=rinha"
+      - "-DDATASOURCE_TIMEOUT=20000"
+      - "-DDATASOURCE_URL=jdbc:postgresql://postgres:5432/rinha"
+      - "-DDATASOURCE_USERNAME=rinha"
+      - "-DPAYMENT_PROCESSOR_DEFAULT_URL=http://payment-processor-default:8080"
+      - "-DPAYMENT_PROCESSOR_FALLBACK_URL=http://payment-processor-fallback:8080"
+      - "-DPAYMENT_PROCESSOR_WORKERS=10"
+      - "-DPAYMENT_PROCESSOR_REQUEST_TIMEOUT=6000"
+      - "-DPAYMENT_PROCESSOR_CONNECTION_TIMEOUT=50"
+      - "-DSERVER_PORT=8080"
+      - "-DSERVER_IO_THREADS=2"
+      - "-DSERVER_WORKER_THREADS=8"
 
 #############################################################################################
 
@@ -56,22 +57,20 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.1"
-          memory: "30MB"
+          cpus: "1"
+          memory: "130MB"
 
   app1:
     <<: *app
     container_name: backend-api1
     hostname: app1
-    environment:
-      <<: *app-env
+    command: *app-cmd
 
   app2:
     <<: *app
     container_name: backend-api2
     hostname: app2
-    environment:
-      <<: *app-env
+    command: *app-cmd
 
   backend-db:
     image: postgres:17-alpine
@@ -96,8 +95,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.2"
-          memory: "120MB"
+          cpus: "2"
+          memory: "1200MB"
 
 networks:
   backend:
