@@ -1,6 +1,6 @@
 x-backend-templates:
   app: &app
-    image: rinha-native-pgo
+    image: csouzadocker/rinha-native-pgo
     depends_on:
       backend-db:
         condition: service_healthy
@@ -16,7 +16,7 @@ x-backend-templates:
       resources:
         limits:
           cpus: "0.6"
-          memory: "100"
+          memory: "100MB"
 
   app-cmd: &app-cmd
       - "./app-optimized"

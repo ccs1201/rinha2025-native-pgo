@@ -1,3 +1,3 @@
 #!/bin/bash
 
-docker build -t rinha-native-pgo .
+docker build -t csouzadocker/rinha-native-pgo .

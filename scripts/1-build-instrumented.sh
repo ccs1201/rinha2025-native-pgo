@@ -37,12 +37,12 @@ native-image \
 #org.slf4j.LoggerFactory,\
 #com.zaxxer.hikari.HikariConfig \
 
-2-run-and-profile.sh
-
-sleep 2
-
-3-build-optimized.sh
-
-cd ..
-
-image-build.sh
+#./2-run-and-profile.sh
+#
+#sleep 2
+#
+#./3-build-optimized.sh
+#
+#cd ..
+#
+#image-build.sh
