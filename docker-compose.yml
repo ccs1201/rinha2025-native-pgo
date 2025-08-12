@@ -31,12 +31,12 @@ x-backend-templates:
       - "-DDATASOURCE_USERNAME=rinha"
       - "-DPAYMENT_PROCESSOR_DEFAULT_URL=http://payment-processor-default:8080"
       - "-DPAYMENT_PROCESSOR_FALLBACK_URL=http://payment-processor-fallback:8080"
-      - "-DPAYMENT_PROCESSOR_WORKERS=10"
+      - "-DPAYMENT_PROCESSOR_WORKERS=15"
       - "-DPAYMENT_PROCESSOR_REQUEST_TIMEOUT=6000"
       - "-DPAYMENT_PROCESSOR_CONNECTION_TIMEOUT=50"
       - "-DSERVER_PORT=8080"
-      - "-DSERVER_IO_THREADS=2"
-      - "-DSERVER_WORKER_THREADS=8"
+      - "-DSERVER_IO_THREADS=1"
+      - "-DSERVER_WORKER_THREADS=1"
 
 #############################################################################################
 
@@ -57,7 +57,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.1"
+          cpus: "0.2"
           memory: "30MB"
 
   app1:

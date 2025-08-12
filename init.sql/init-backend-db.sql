@@ -1,3 +1,7 @@
+-- noinspection SqlNoDataSourceInspectionForFile
+
+-- noinspection SqlNoDataSourceInspectionForFile
+
 CREATE UNLOGGED TABLE IF NOT EXISTS payments
 (
 --     correlation_id UUID           NOT NULL,
@@ -6,9 +10,9 @@ CREATE UNLOGGED TABLE IF NOT EXISTS payments
     is_default     BOOLEAN        NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_payments_covering
-    ON payments (requested_at)
-    INCLUDE (is_default, amount);
+CREATE INDEX IF NOT EXISTS idx_payments_requested_at
+    ON payments (requested_at);
+--     INCLUDE (is_default, amount);
 
 insert into public.payments (amount, requested_at, is_default)
 values  (19.90, 1754137241720, false),

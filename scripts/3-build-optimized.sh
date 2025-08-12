@@ -15,6 +15,7 @@ native-image \
   --enable-url-protocols=http,https \
   --enable-http \
   --enable-https \
+  -march=skylake \
   --report-unsupported-elements-at-runtime \
   -H:CLibraryPath=/usr/local/lib \
   -H:Name=output/app-optimized \

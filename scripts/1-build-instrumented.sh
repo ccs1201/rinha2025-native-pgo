@@ -15,6 +15,7 @@ native-image \
   --enable-url-protocols=http,https \
   --enable-http \
   --enable-https \
+  -march=skylake \
   -H:+UnlockExperimentalVMOptions \
   -H:Name=output/app-instrumented \
   -cp ../target/rinha2025-java-undertow-1.0-SNAPSHOT-fat.jar \

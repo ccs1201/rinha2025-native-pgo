@@ -19,21 +19,22 @@ public class PaymentsSummaryHandler implements HttpHandler {
 
     @Override
     public void handleRequest(HttpServerExchange exchange) {
+        exchange.dispatch(() -> {
+            OffsetDateTime from = null;
+            OffsetDateTime to = null;
 
-        OffsetDateTime from = null;
-        OffsetDateTime to = null;
-
-        if (exchange.getQueryParameters().size() == 0) {
-            from = OffsetDateTime.now().minusMinutes(5);
-            to = OffsetDateTime.now();
-        } else {
-            from = OffsetDateTime.parse(exchange.getQueryParameters().get("from").getFirst());
-            to = OffsetDateTime.parse(exchange.getQueryParameters().get("to").getFirst());
-        }
-        exchange.setStatusCode(200);
-        exchange.getResponseHeaders().put(CONTENT_TYPE_HEADER, CONTENT_TYPE);
-        exchange.getResponseSender()
-                .send(ByteBuffer
-                        .wrap(repository.getSummary(from, to).toJson().getBytes(StandardCharsets.UTF_8)));
+            if (exchange.getQueryParameters().size() == 0) {
+                from = OffsetDateTime.now().minusMinutes(5);
+                to = OffsetDateTime.now();
+            } else {
+                from = OffsetDateTime.parse(exchange.getQueryParameters().get("from").getFirst());
+                to = OffsetDateTime.parse(exchange.getQueryParameters().get("to").getFirst());
+            }
+            exchange.setStatusCode(200);
+            exchange.getResponseHeaders().put(CONTENT_TYPE_HEADER, CONTENT_TYPE);
+            exchange.getResponseSender()
+                    .send(ByteBuffer
+                            .wrap(repository.getSummary(from, to).toJson().getBytes(StandardCharsets.UTF_8)));
+        });
     }
 }
