@@ -15,14 +15,16 @@ native-image \
   --enable-url-protocols=http,https \
   --enable-http \
   --enable-https \
+  -march=x86-64-v3 \
   --report-unsupported-elements-at-runtime \
   -H:CLibraryPath=/usr/local/lib \
   -H:Name=output/app-optimized \
   -cp ../target/rinha2025-java-undertow-1.0-SNAPSHOT-fat.jar \
   br.com.ccs.rinha.RinhaApp
 
+cd ..
 
-
+docker build -t csouzadocker/rinha-native-pgo .
 
 
 #native-image \
