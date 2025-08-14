@@ -75,15 +75,14 @@ public class JdbcPaymentRepository {
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement stmt = conn.prepareStatement(sql)) {
                 conn.setAutoCommit(false);
-
+                
+                var batch = new ArrayList<PaymentRequest>(BATCH_SIZE);
+                
                 while (true) {
                     if (queue.size() >= BATCH_LIMIT) {
-//                        long now = System.currentTimeMillis();
-                        var batch = new ArrayList<PaymentRequest>(BATCH_SIZE);
                         queue.drainTo(batch, BATCH_SIZE);
                         executeInBatch(batch, stmt, conn);
-//                        log.info("BATCH Size {} Processed in {}ms Queue size {}",
-//                                batch.size(), System.currentTimeMillis() - now, queue.size());
+                        batch.clear();
                     }
 
                     executeSingleInsert(queue.take(), stmt, conn);

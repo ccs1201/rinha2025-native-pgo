@@ -12,7 +12,7 @@ sleep 8
 echo "==> Executando script de benchmark com K6"
 k6 run -e MAX_REQUESTS=550 ~/IdeaProjects/rinha/rinha-de-backend-2025/rinha-test/rinha.js
 
-sleep 8
+sleep 15
 
 k6 run -e MAX_REQUESTS=550 ~/IdeaProjects/rinha/rinha-de-backend-2025/rinha-test/rinha.js
 

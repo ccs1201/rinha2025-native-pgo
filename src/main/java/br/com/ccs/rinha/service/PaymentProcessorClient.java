@@ -55,7 +55,6 @@ public class PaymentProcessorClient {
         defaultUri = URI.create(defaultUrl);
         fallbackUri = URI.create(fallbackUrl);
 
-
         log.info("Default service URL: " + defaultUrl);
         log.info("Fallback fallback URL: " + fallbackUrl);
         log.info("Timeout: " + timeOut);
@@ -79,12 +78,11 @@ public class PaymentProcessorClient {
                 .build();
 
         var response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
-        if (response.statusCode() == 200) {
-            save(paymentRequest.parseToDefault());
+        if (response.statusCode() != 200) {
+            PaymentsQueue.requeue(paymentRequest);
             return;
         }
-
-        PaymentsQueue.requeue(paymentRequest);
+        save(paymentRequest.parseToDefault());
     }
 
     private void postToFallback(PaymentRequest paymentRequest) throws IOException, InterruptedException {
