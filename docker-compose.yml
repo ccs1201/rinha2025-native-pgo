@@ -35,8 +35,8 @@ x-backend-templates:
       - "-DPAYMENT_PROCESSOR_REQUEST_TIMEOUT=6000"
       - "-DPAYMENT_PROCESSOR_CONNECTION_TIMEOUT=30"
       - "-DSERVER_PORT=8080"
-      - "-DSERVER_IO_THREADS=4"
-      - "-DSERVER_WORKER_THREADS=8"
+      - "-DSERVER_IO_THREADS=6"
+      - "-DSERVER_WORKER_THREADS=2"
 
 #############################################################################################
 
@@ -95,7 +95,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.2"
+          cpus: "0.1"
           memory: "130MB"
 
 networks:

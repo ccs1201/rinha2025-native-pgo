@@ -12,10 +12,6 @@ sleep 8
 echo "==> Executando script de benchmark com K6"
 k6 run -e MAX_REQUESTS=550 ~/IdeaProjects/rinha/rinha-de-backend-2025/rinha-test/rinha.js
 
-sleep 15
-
-k6 run -e MAX_REQUESTS=550 ~/IdeaProjects/rinha/rinha-de-backend-2025/rinha-test/rinha.js
-
 echo "==> Encerrando app instrumentado..."
 kill -SIGTERM "$APP_PID"
 wait "$APP_PID"
