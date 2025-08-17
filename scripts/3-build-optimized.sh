@@ -1,14 +1,12 @@
 #!/bin/bash
 set -e
 
-export CC=musl-gcc
+#export CC=musl-gcc
 
 echo "==> Compilando imagem otimizada com PGO"
 
 
 native-image \
-  --static \
-  --libc=musl \
   --no-fallback \
   --pgo=default.iprof \
   --install-exit-handlers \
@@ -22,6 +20,8 @@ native-image \
   -cp ../target/rinha2025-java-undertow-1.0-SNAPSHOT-fat.jar \
   br.com.ccs.rinha.RinhaApp
 
+#  --static \
+#  --libc=musl \
 cd ..
 
 docker build -t csouzadocker/rinha-native-pgo .

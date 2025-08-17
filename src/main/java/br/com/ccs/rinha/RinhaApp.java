@@ -15,7 +15,7 @@ public class RinhaApp {
         System.setProperty("org.xnio.Options.JMX", "false");
         var envPort = System.getProperty("SERVER_PORT", "9999");
         var serverIOThreads = Integer.parseInt(System.getProperty("SERVER_IO_THREADS", "2"));
-        var serverWorkerThreads = Integer.parseInt(System.getProperty("SERVER_WORKER_THREADS", "8"));
+        var serverWorkerThreads = Integer.parseInt(System.getProperty("SERVER_WORKER_THREADS", "2"));
         int serverPort = Objects.isNull(envPort) ? 8080 : Integer.parseInt(envPort);
 
         log.info("Starting server on port " + serverPort);

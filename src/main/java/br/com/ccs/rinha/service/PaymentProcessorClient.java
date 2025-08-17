@@ -79,10 +79,10 @@ public class PaymentProcessorClient {
 
         var response = httpClient.send(request, HttpResponse.BodyHandlers.discarding());
         if (response.statusCode() != 200) {
-            PaymentsQueue.requeue(paymentRequest);
+            postToFallback(paymentRequest);
             return;
         }
-        save(paymentRequest.parseToDefault());
+        repository.save(paymentRequest.parseToDefault());
     }
 
     private void postToFallback(PaymentRequest paymentRequest) throws IOException, InterruptedException {
@@ -99,10 +99,6 @@ public class PaymentProcessorClient {
             PaymentsQueue.requeue(paymentRequest);
             return;
         }
-        save(paymentRequest.parseToFallback());
-    }
-
-    private void save(PaymentRequest paymentRequest) {
-        repository.save(paymentRequest);
+        repository.save(paymentRequest.parseToFallback());
     }
 }

@@ -1,5 +1,6 @@
 # Use uma imagem mínima para apps nativos
-FROM alpine:latest
+#FROM alpine:latest
+FROM ubuntu:questing-20250721
 
 # Define diretório de trabalho
 WORKDIR /app
